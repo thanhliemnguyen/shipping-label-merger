@@ -143,6 +143,50 @@ def pdf_to_image(file_storage) -> Image.Image:
     return img
 
 
+def trim_whitespace(image: Image.Image, threshold: int = 250) -> Image.Image:
+    """
+    Trim white/near-white borders from the image.
+    This removes excess margins around shipping labels.
+
+    Args:
+        image: A Pillow Image in RGB mode
+        threshold: Pixel value above which is considered "white" (0-255)
+
+    Returns:
+        Cropped image with whitespace removed. Returns original if no trim needed.
+    """
+    import numpy as np
+
+    # Convert to numpy array for fast processing
+    arr = np.array(image)
+
+    # Find non-white pixels (any channel below threshold)
+    non_white = np.any(arr < threshold, axis=2)
+
+    # Find bounding box of non-white content
+    rows = np.any(non_white, axis=1)
+    cols = np.any(non_white, axis=0)
+
+    if not rows.any() or not cols.any():
+        # Entire image is white, return as-is
+        return image
+
+    rmin, rmax = np.where(rows)[0][[0, -1]]
+    cmin, cmax = np.where(cols)[0][[0, -1]]
+
+    # Add small padding (2% of dimensions) to avoid cutting too close
+    h, w = arr.shape[:2]
+    pad_x = max(5, int(w * 0.01))
+    pad_y = max(5, int(h * 0.01))
+
+    rmin = max(0, rmin - pad_y)
+    rmax = min(h - 1, rmax + pad_y)
+    cmin = max(0, cmin - pad_x)
+    cmax = min(w - 1, cmax + pad_x)
+
+    return image.crop((cmin, rmin, cmax + 1, rmax + 1))
+
+
 def process_image(file_storage) -> Image.Image:
     """
     Open file (image or PDF), convert to RGB, and resize to fit within a quadrant.
@@ -176,7 +220,10 @@ def process_image(file_storage) -> Image.Image:
     if image.mode != 'RGB':
         image = image.convert('RGB')
 
-    # Resize to fit within quadrant
+    # Trim whitespace borders to maximize label content
+    image = trim_whitespace(image)
+
+    # Resize to fit within quadrant (fills as much as possible while keeping aspect ratio)
     image = resize_to_fit(image, QUADRANT_WIDTH_PX, QUADRANT_HEIGHT_PX)
 
     return image
