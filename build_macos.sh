@@ -29,7 +29,7 @@ source build_venv/bin/activate
 # Step 2: Install dependencies
 echo "[2/5] Installing dependencies..."
 pip install --quiet --index-url https://pypi.org/simple/ \
-    Flask Pillow reportlab PyMuPDF pyinstaller
+    Flask Pillow reportlab PyMuPDF numpy pyinstaller
 
 # Step 3: Build with PyInstaller
 echo "[3/5] Building executable with PyInstaller..."
