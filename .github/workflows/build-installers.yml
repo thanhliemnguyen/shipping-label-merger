@@ -1,0 +1,67 @@
+name: Build Installers (macOS + Windows)
+
+on:
+  push:
+    tags:
+      - 'v*'  # Trigger on version tags like v1.0.0
+  workflow_dispatch:  # Allow manual trigger
+
+jobs:
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: |
+          pip install Flask Pillow reportlab PyMuPDF pyinstaller
+
+      - name: Build with PyInstaller
+        run: |
+          pyinstaller label_merger.spec --clean --noconfirm
+
+      - name: Create DMG
+        run: |
+          DMG_DIR="dist/dmg"
+          mkdir -p "$DMG_DIR"
+          cp -R "dist/Ghép Nhãn Vận Chuyển.app" "$DMG_DIR/"
+          ln -sf /Applications "$DMG_DIR/Applications"
+          hdiutil create -volname "Ghép Nhãn Vận Chuyển" \
+            -srcfolder "$DMG_DIR" \
+            -ov -format UDZO \
+            "dist/GhepNhanVanChuyen-macOS.dmg"
+
+      - name: Upload DMG artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: GhepNhanVanChuyen-macOS
+          path: dist/GhepNhanVanChuyen-macOS.dmg
+
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: |
+          pip install Flask Pillow reportlab PyMuPDF pyinstaller
+
+      - name: Build with PyInstaller
+        run: |
+          pyinstaller label_merger.spec --clean --noconfirm
+
+      - name: Upload EXE artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: GhepNhanVanChuyen-Windows
+          path: dist/GhepNhanVanChuyen.exe

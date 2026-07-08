@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ghép Nhãn Vận Chuyển</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Ghép Nhãn Vận Chuyển</h1>
+        <p class="subtitle">Chọn 2-4 file nhãn vận chuyển (ảnh hoặc PDF) để ghép thành 1 trang A4</p>
+
+        <div class="upload-area" id="uploadArea">
+            <div class="upload-icon">📦</div>
+            <p class="upload-text">Kéo thả 2-4 file nhãn vào đây (ảnh hoặc PDF)</p>
+            <p class="upload-hint">hoặc</p>
+            <label class="file-input-label" for="fileInput">Chọn ảnh</label>
+            <input type="file" id="fileInput" accept=".png,.jpg,.jpeg,.pdf" multiple hidden>
+            <p class="upload-formats">Hỗ trợ: PNG, JPG, JPEG, PDF</p>
+        </div>
+
+        <div class="error-message" id="errorMessage"></div>
+
+        <div class="preview-area" id="previewArea">
+            <div class="preview-header">
+                <h3>Đã chọn (<span id="fileCount">0</span>/4)</h3>
+                <button class="btn-clear" id="clearBtn" onclick="clearSelection()">Xoá tất cả</button>
+            </div>
+            <div class="preview-grid" id="previewGrid"></div>
+        </div>
+
+        <button class="btn-merge" id="mergeBtn" disabled onclick="mergeAndDownload()">
+            <span class="btn-text">Ghép & Tải PDF</span>
+            <span class="btn-loading" id="btnLoading">
+                <span class="spinner"></span>
+                Đang xử lý...
+            </span>
+        </button>
+    </div>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>
